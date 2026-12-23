@@ -221,7 +221,6 @@ exports.handler = async function (event) {
       const res = await callClaude({
         model: MODEL,
         max_tokens: MAX_TOKENS,
-        temperature: 0.4,
         system,
         tools: TOOLS,
         messages
