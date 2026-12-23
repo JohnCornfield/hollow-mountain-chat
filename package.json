@@ -2,7 +2,13 @@
   "name": "hollow-mountain-chat",
   "version": "1.0.0",
   "private": true,
+  "description": "Chat agent for hollowmountain.co.uk. Netlify function talking to Claude, with lead capture by email.",
+  "scripts": {
+    "dev": "netlify dev",
+    "check": "node --check netlify/functions/chat.js && node --check public/widget.js"
+  },
   "dependencies": {
-    "openai": "^4.0.0"
+    "@anthropic-ai/sdk": "^1.25.0",
+    "nodemailer": "^11.1.0"
   }
 }
