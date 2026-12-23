@@ -100,7 +100,7 @@ function escapeHtml(s) {
 }
 
 function transporter() {
-  const host = process.env.HM_SMTP_HOST || 'smtp.titan.email';
+  const host = process.env.HM_SMTP_HOST || 'hollowmountain.co.uk';
   const port = Number(process.env.HM_SMTP_PORT || 465);
   const user = process.env.HM_SMTP_USER || LEAD_TO;
   const pass = process.env.HM_SMTP_PASS;
