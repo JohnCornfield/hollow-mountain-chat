@@ -8,7 +8,6 @@
     "check": "node --check netlify/functions/chat.js && node --check public/widget.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
-    "nodemailer": "^11.1.0"
+    "nodemailer": "^10.0.0"
   }
 }
