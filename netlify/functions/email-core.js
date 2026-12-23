@@ -178,7 +178,8 @@ async function runEmailAgent({ store, log = console.log, dryRun = false } = {}) 
   if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set');
 
   const get = async k => { const v = await store.get(k, { type: 'json' }).catch(() => null); return v || null; };
-  const set = async (k, v) => store.setJSON(k, v);
+  // A dry run reads state but never writes it, so it can't stop a later real run from replying.
+  const set = async (k, v) => { if (!dryRun) await store.setJSON(k, v); };
 
   const client = new ImapFlow({
     host: cfg.imapHost, port: cfg.imapPort, secure: true,
@@ -211,12 +212,12 @@ async function runEmailAgent({ store, log = console.log, dryRun = false } = {}) 
         if (handled >= cfg.maxPerRun || Date.now() - started > cfg.timeBudgetMs) break;
 
         const meta = await client.fetchOne(String(uid), { envelope: true, flags: true, uid: true }, { uid: true });
-        if (!meta || !meta.envelope) continue;
+        if (!meta || !meta.envelope) { report.items.push({ uid, action: 'pass', reason: 'no envelope' }); continue; }
         const messageId = meta.envelope.messageId || `uid-${uid}`;
         const msgKey = 'msg:' + sha(messageId);
         const seen = await get(msgKey);
-        if (seen) continue;                                      // already decided
-        if (meta.flags && meta.flags.has && meta.flags.has('\\Answered')) { await set(msgKey, { status: 'answered-elsewhere', at: new Date().toISOString() }); continue; }
+        if (seen) { report.items.push({ uid, from: addrOf(meta.envelope.from && meta.envelope.from[0]), subject: meta.envelope.subject, action: 'pass', reason: 'already decided: ' + (seen.status || '') }); continue; }
+        if (meta.flags && meta.flags.has && meta.flags.has('\\Answered')) { report.items.push({ uid, from: addrOf(meta.envelope.from && meta.envelope.from[0]), subject: meta.envelope.subject, action: 'pass', reason: 'already answered by a person' }); await set(msgKey, { status: 'answered-elsewhere', at: new Date().toISOString() }); continue; }
 
         handled++;
         const item = { uid, messageId, from: addrOf(meta.envelope.from && meta.envelope.from[0]), subject: meta.envelope.subject };
