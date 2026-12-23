@@ -259,7 +259,10 @@ exports.handler = async function (event) {
     }
   } catch (e) {
     console.error('Anthropic error:', e.status, e.message);
-    return json(502, { error: 'The assistant is unavailable right now. Please email sales@hollowmountain.co.uk.' }, headers);
+    return json(502, {
+      error: 'The assistant is unavailable right now. Please email sales@hollowmountain.co.uk.',
+      detail: `${e.status || ''} ${e.message || ''}`.trim().slice(0, 300)
+    }, headers);
   }
 
   if (!reply) reply = 'Thanks. One of the team will be in touch within one working day.';
