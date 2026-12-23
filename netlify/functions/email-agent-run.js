@@ -14,6 +14,6 @@ exports.handler = async function (event) {
     const report = await runEmailAgent({ store, dryRun });
     return { statusCode: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(report, null, 2) };
   } catch (e) {
-    return { statusCode: 500, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: e.message }) };
+    return { statusCode: 500, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: e.message, stage: e.stage || null, response: e.responseText || null, code: e.serverResponseCode || null, authFailed: !!e.authenticationFailed }) };
   }
 };
