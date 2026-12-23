@@ -45,7 +45,7 @@ Every 5 minutes it reads sarahk@'s inbox over IMAP (`hollowmountain.co.uk:993`, 
 | `HM_AGENT_MAX_PER_RUN` | `2` | Emails handled per 5-minute run (keeps inside the function time limit) |
 | `HM_AGENT_MAX_REPLIES_PER_THREAD` | `6` | Hard stop per conversation |
 | `HM_AGENT_LOOKBACK_HOURS` | `48` | Older mail is ignored |
-| `HM_AGENT_RUN_KEY` | unset | Set to enable the manual trigger URL |
+| `HM_AGENT_RUN_KEY` | unset | Any long random string. Set it to enable the manual trigger URL |
 | `HM_IMAP_HOST` / `HM_IMAP_PORT` | SMTP host / `993` | |
 
 ## Embed on the WordPress site
