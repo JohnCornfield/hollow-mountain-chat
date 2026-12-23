@@ -32,7 +32,7 @@ A chat widget for [hollowmountain.co.uk](https://hollowmountain.co.uk). A visito
 
 3. Redeploy after adding variables. Environment variables are read at deploy time, so any change needs a redeploy (a push to main does it).
 
-Mail routing: hollowmountain.co.uk's MX points at Titan, so a mailbox only receives mail if it exists on Titan. A cPanel-only mailbox can send but never receives.
+Mail routing: hollowmountain.co.uk's MX points at Titan (123-reg Professional Email), so every mailbox lives on Titan, sarahk@ included. In production `HM_SMTP_HOST` is `smtp.titan.email` and `HM_IMAP_HOST` is `imap.titan.email`. A cPanel-only mailbox can send but never receives.
 
 ### Email responder
 
