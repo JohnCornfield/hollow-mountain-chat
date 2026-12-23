@@ -2,7 +2,6 @@
 // POST /api/chat  { messages: [{role, content}], page?: string }
 // Returns { reply: string, lead_captured?: boolean }
 
-const Anthropic = require('@anthropic-ai/sdk');
 const nodemailer = require('nodemailer');
 const { SYSTEM_PROMPT } = require('./knowledge');
 
@@ -171,6 +170,25 @@ async function sendLead(lead, history, page) {
   return { ok: true };
 }
 
+async function callClaude(body) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': process.env.ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01'
+    },
+    body: JSON.stringify(body)
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = new Error((data.error && data.error.message) || `HTTP ${r.status}`);
+    err.status = r.status;
+    throw err;
+  }
+  return data;
+}
+
 // ---------- handler ----------
 
 exports.handler = async function (event) {
@@ -192,7 +210,6 @@ exports.handler = async function (event) {
   if (!history.length) return json(400, { error: 'No message' }, headers);
   const page = typeof body.page === 'string' ? body.page.slice(0, 300) : '';
 
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const system = SYSTEM_PROMPT + (page ? `\n\nThe visitor is currently on: ${page}` : '');
 
   let messages = history.slice();
@@ -201,7 +218,7 @@ exports.handler = async function (event) {
 
   try {
     for (let hop = 0; hop < 3; hop++) {
-      const res = await client.messages.create({
+      const res = await callClaude({
         model: MODEL,
         max_tokens: MAX_TOKENS,
         temperature: 0.4,
