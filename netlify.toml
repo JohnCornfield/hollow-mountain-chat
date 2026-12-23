@@ -5,9 +5,18 @@
 [functions]
   node_bundler = "esbuild"
 
+# Email responder for sarahk@: checks the inbox every 5 minutes.
+[functions."email-agent"]
+  schedule = "*/5 * * * *"
+
 [[redirects]]
   from = "/api/chat"
   to = "/.netlify/functions/chat"
+  status = 200
+
+[[redirects]]
+  from = "/api/email-agent/run"
+  to = "/.netlify/functions/email-agent-run"
   status = 200
 
 [[headers]]
