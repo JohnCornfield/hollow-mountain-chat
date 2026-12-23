@@ -6,6 +6,10 @@ A chat widget for [hollowmountain.co.uk](https://hollowmountain.co.uk). A visito
 - `public/index.html`: a test page
 - `netlify/functions/chat.js`: the serverless function that calls Claude and sends the lead email
 - `netlify/functions/knowledge.js`: the system prompt and everything the agent knows. Edit this when the site changes.
+- `netlify/functions/email-agent.js`: the email responder for sarahk@, run every 5 minutes (schedule in `netlify.toml`)
+- `netlify/functions/email-core.js`: the responder's logic (IMAP poll, decide, reply over SMTP, state in Netlify Blobs)
+- `netlify/functions/email-prompt.js`: the responder's system prompt (paste into the Claude Console workbench to iterate)
+- `netlify/functions/email-agent-run.js`: manual trigger for testing, `/api/email-agent/run?key=HM_AGENT_RUN_KEY` (add `&dry=1` to decide without sending)
 
 ## Deploy
 
@@ -15,9 +19,9 @@ A chat widget for [hollowmountain.co.uk](https://hollowmountain.co.uk). A visito
 | Variable | Required | Notes |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | yes | From console.anthropic.com |
-| `HM_SMTP_PASS` | yes, for lead emails | Password for the sarahk@hollowmountain.co.uk Titan mailbox |
+| `HM_SMTP_PASS` | yes, for lead emails | Password for the sarahk@hollowmountain.co.uk cPanel mailbox |
 | `HM_SMTP_USER` | no | Defaults to `sarahk@hollowmountain.co.uk` |
-| `HM_SMTP_HOST` | no | Defaults to `smtp.titan.email` |
+| `HM_SMTP_HOST` | no | Defaults to `hollowmountain.co.uk` (the cPanel mail server; sarahk@ is a cPanel mailbox) |
 | `HM_SMTP_PORT` | no | Defaults to `465` |
 | `HM_LEAD_TO` | no | Where leads go. Defaults to `sarahk@hollowmountain.co.uk` |
 | `HM_LEAD_CC` | no | Copy leads to another address, e.g. `sales@hollowmountain.co.uk` |
@@ -27,6 +31,22 @@ A chat widget for [hollowmountain.co.uk](https://hollowmountain.co.uk). A visito
 | `HM_ALLOWED_ORIGINS` | no | Comma-separated. Defaults to hollowmountain.co.uk and www. The Netlify site itself is always allowed |
 
 3. Redeploy after adding variables.
+
+### Email responder
+
+Every 5 minutes it reads sarahk@'s inbox over IMAP (`hollowmountain.co.uk:993`, same login as SMTP), looks at mail from the last 48 hours it hasn't decided on yet, and for each one asks Claude to reply, hand over or skip. It never answers mail from our own domain, newsletters, bounces, auto-replies or no-reply senders. Replies go out as Sarah, are copied to `HM_AGENT_COPY_TO`, land in the Sent folder, and mark the original as answered. When someone wants a call it sends one holding reply, emails `HM_AGENT_NOTIFY_TO` a handover note, and stops replying in that thread. State lives in the `email-agent` Netlify Blobs store, so nothing is answered twice.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `HM_AGENT_ENABLED` | `true` | `false` pauses the responder without redeploying |
+| `HM_AGENT_COPY_TO` | `johnc@hollowmountain.co.uk` | Bcc on every reply |
+| `HM_AGENT_NOTIFY_TO` | same as copy | Where handover notes go |
+| `HM_AGENT_DISCLOSURE` | `true` | Adds a line to the first reply saying it came from our AI assistant |
+| `HM_AGENT_MAX_PER_RUN` | `2` | Emails handled per 5-minute run (keeps inside the function time limit) |
+| `HM_AGENT_MAX_REPLIES_PER_THREAD` | `6` | Hard stop per conversation |
+| `HM_AGENT_LOOKBACK_HOURS` | `48` | Older mail is ignored |
+| `HM_AGENT_RUN_KEY` | unset | Set to enable the manual trigger URL |
+| `HM_IMAP_HOST` / `HM_IMAP_PORT` | SMTP host / `993` | |
 
 ## Embed on the WordPress site
 
