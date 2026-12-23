@@ -30,7 +30,9 @@ A chat widget for [hollowmountain.co.uk](https://hollowmountain.co.uk). A visito
 | `HM_MODEL` | no | Defaults to `claude-sonnet-5-6` |
 | `HM_ALLOWED_ORIGINS` | no | Comma-separated. Defaults to hollowmountain.co.uk and www. The Netlify site itself is always allowed |
 
-3. Redeploy after adding variables.
+3. Redeploy after adding variables. Environment variables are read at deploy time, so any change needs a redeploy (a push to main does it).
+
+Mail routing: hollowmountain.co.uk's MX points at Titan, so a mailbox only receives mail if it exists on Titan. A cPanel-only mailbox can send but never receives.
 
 ### Email responder
 
