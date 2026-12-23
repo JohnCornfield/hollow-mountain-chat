@@ -186,7 +186,7 @@ async function runEmailAgent({ store, log = console.log, dryRun = false } = {}) 
     logger: false
   });
 
-  await client.connect();
+  try { await client.connect(); } catch (e) { e.stage = 'imap-connect'; throw e; }
   try {
     // Find the Sent folder so replies show up in webmail.
     let sentPath = null;
@@ -196,10 +196,12 @@ async function runEmailAgent({ store, log = console.log, dryRun = false } = {}) 
       sentPath = s ? s.path : null;
     } catch (_) { /* ignore */ }
 
-    const lock = await client.getMailboxLock('INBOX');
+    let lock;
+    try { lock = await client.getMailboxLock('INBOX'); } catch (e) { e.stage = 'imap-open-inbox'; throw e; }
     try {
       const since = new Date(Date.now() - cfg.lookbackHours * 3600 * 1000);
-      const uids = await client.search({ since }, { uid: true });
+      let uids;
+      try { uids = await client.search({ since }, { uid: true }); } catch (e) { e.stage = 'imap-search'; throw e; }
       const candidates = (uids || []).sort((a, b) => a - b);
       report.checked = candidates.length;
 
